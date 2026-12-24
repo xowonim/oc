@@ -607,6 +607,11 @@
         "key": "f_1790516405599",
         "label": "가족 관계",
         "type": "text"
+      },
+      {
+        "key": "f_1798077108871",
+        "label": "소개",
+        "type": "textarea"
       }
     ],
     "perCharacterFields": true
