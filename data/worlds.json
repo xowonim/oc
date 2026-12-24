@@ -609,15 +609,15 @@
         "type": "text"
       },
       {
-        "key": "f_1798077108871",
-        "label": "소개",
-        "type": "textarea"
-      },
-      {
         "key": "f_1798077134555",
         "label": "소속",
         "type": "category",
         "galleryGroup": true
+      },
+      {
+        "key": "f_1798077108871",
+        "label": "소개",
+        "type": "textarea"
       }
     ],
     "perCharacterFields": true
