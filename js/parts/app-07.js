@@ -100,20 +100,26 @@
     return worldById(world.id);
   }
 
-  function openEditForm(existing, world, presetSubcategory) {
+  // dupFrom: "복제"로 열 때 원본 캐릭터. 이름과 이미지만 비우고 나머지 입력값·전용 프로필 구성은
+  // 그대로 가져와서 "새 캐릭터 만들기" 폼으로 연다(저장 전까지는 아무것도 바뀌지 않는다).
+  function openEditForm(existing, world, presetSubcategory, dupFrom) {
     const isEdit = !!existing;
-    const w = world || (existing ? worldById(existing.world) : worlds[0]);
+    const w = world || (existing ? worldById(existing.world) : (dupFrom ? worldById(dupFrom.world) : null) || worlds[0]);
+    const dupCopy = dupFrom
+      ? Object.assign(JSON.parse(JSON.stringify(dupFrom)), { name: '', image: null, profileImage: null })
+      : null;
+    const baseChar = existing || dupCopy;
     // 이 캐릭터(수정 중이면 그 id, 새로 만드는 중이면 이 세계관)로 임시저장해둔 내용이
     // 있으면 불러온다 — 저장된 캐릭터 값(existing) 대신 이 초안으로 폼을 채운다.
-    let draft = loadDraft(existing, w);
+    let draft = dupFrom ? null : loadDraft(existing, w);
     // 임시저장본이 만들어진 뒤에 그 캐릭터가 이미 다시 저장됐다면(sha가 달라졌다면) 그
     // 임시저장본은 낡은 것이다. 그대로 불러오면 최신 내용을 옛날 내용이 덮어쓰게 되므로 버린다.
     if (draft && isEdit && draft.sha !== existing._sha) {
       clearDraft(existing, w);
       draft = null;
     }
-    const renderData = draft ? draft.snap : existing;
-    const customValuesSource = draft ? draft.snap.fields : (isEdit ? existing.fields : null);
+    const renderData = draft ? draft.snap : baseChar;
+    const customValuesSource = draft ? draft.snap.fields : (baseChar ? baseChar.fields : null);
     // 폼을 다시 열 때(초안 버리고 다시 열기 등) 이전에 돌고 있던 임시저장 타이머가
     // 남아있으면 먼저 멈춘다 — 안 그러면 여러 개가 겹쳐서 돌게 된다.
     if (formAutosaveTimer) {
@@ -122,7 +128,8 @@
     }
 
     formBody.innerHTML = `
-      <h2 class="form-title">${isEdit ? '캐릭터 수정' : '캐릭터 생성'}</h2>
+      <h2 class="form-title">${isEdit ? '캐릭터 수정' : (dupFrom ? '캐릭터 복제' : '캐릭터 생성')}</h2>
+      ${dupFrom ? `<p class="form-hint">복제한 내용이에요. 이름을 적고 이미지를 골라 저장해 주세요. 이미지는 복사되지 않아요.</p>` : ''}
       ${draft ? `<p class="form-hint draft-restored-hint">작성하다 만 내용을 불러왔어요. <a href="#" id="discardDraftLink">처음부터 다시 쓰기</a></p>` : ''}
 
       <div class="image-area">
@@ -157,13 +164,13 @@
     // 세계관과 같을 때만(=수정 중일 때) 기존 값을 그대로 가져오고, 그 외에는 빈 목록에서 시작한다.
     // (새로 추가했다가 아직 저장 안 한 항목 자체는 초안에 담기지 않고, 그 항목에 입력해둔
     // 값만 customValuesSource로 복원된다.)
-    currentCustomFields = isEdit && existing && existing.world === w.id && Array.isArray(existing.customFields)
-      ? JSON.parse(JSON.stringify(existing.customFields))
+    currentCustomFields = baseChar && baseChar.world === w.id && Array.isArray(baseChar.customFields)
+      ? JSON.parse(JSON.stringify(baseChar.customFields))
       : [];
-    currentCustomAfter = isEdit && existing && existing.world === w.id && existing.customAfter ? existing.customAfter : '';
+    currentCustomAfter = baseChar && baseChar.world === w.id && baseChar.customAfter ? baseChar.customAfter : '';
     renderCustomFieldsSection(w, customValuesSource);
     window.__refreshCustomFieldsSection = (updatedWorld) => {
-      renderCustomFieldsSection(updatedWorld, isEdit && existing.world === updatedWorld.id ? existing.fields : null);
+      renderCustomFieldsSection(updatedWorld, baseChar && baseChar.world === updatedWorld.id ? baseChar.fields : null);
     };
 
     if (draft) {
@@ -191,14 +198,14 @@
     function switchToWorld(newWorld) {
       selectedWorldId = newWorld.id;
       refreshWorldSelect(newWorld.id);
-      renderDynamicSection(newWorld, isEdit ? existing : null, null);
-      currentCustomFields = isEdit && existing && existing.world === newWorld.id && Array.isArray(existing.customFields)
-        ? JSON.parse(JSON.stringify(existing.customFields))
+      renderDynamicSection(newWorld, baseChar || null, null);
+      currentCustomFields = baseChar && baseChar.world === newWorld.id && Array.isArray(baseChar.customFields)
+        ? JSON.parse(JSON.stringify(baseChar.customFields))
         : [];
-      currentCustomAfter = isEdit && existing && existing.world === newWorld.id && existing.customAfter ? existing.customAfter : '';
-      renderCustomFieldsSection(newWorld, isEdit && existing.world === newWorld.id ? existing.fields : null);
+      currentCustomAfter = baseChar && baseChar.world === newWorld.id && baseChar.customAfter ? baseChar.customAfter : '';
+      renderCustomFieldsSection(newWorld, baseChar && baseChar.world === newWorld.id ? baseChar.fields : null);
       window.__refreshCustomFieldsSection = (updatedWorld) => {
-        renderCustomFieldsSection(updatedWorld, isEdit && existing.world === updatedWorld.id ? existing.fields : null);
+        renderCustomFieldsSection(updatedWorld, baseChar && baseChar.world === updatedWorld.id ? baseChar.fields : null);
       };
     }
 
@@ -216,9 +223,12 @@
     // 몇 초마다 지금까지 입력한 내용을 조용히 임시저장해둔다. 실수로 창을 닫거나
     // 다른 화면을 눌러서 나가도, 다시 이 캐릭터(또는 이 세계관의 새 캐릭터 만들기)를
     // 열면 여기서 복원된다 — 실제로 저장(formSubmit 성공)하면 그때 지워진다.
-    formAutosaveTimer = setInterval(() => {
-      saveDraftNow(existing, worldById(selectedWorldId) || w);
-    }, 4000);
+    // (복제 폼은 "새 캐릭터" 임시저장본을 덮어쓰지 않도록 임시저장을 하지 않는다.)
+    if (!dupFrom) {
+      formAutosaveTimer = setInterval(() => {
+        saveDraftNow(existing, worldById(selectedWorldId) || w);
+      }, 4000);
+    }
   }
 
   function buildGithubNewFileUrl(world, presetSubcategory, existing) {
