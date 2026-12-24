@@ -582,7 +582,7 @@
         "label": "소속",
         "type": "tags",
         "galleryAux": true,
-        "sidebarFilter": false,
+        "sidebarFilter": true,
         "galleryGroup": true
       },
       {
