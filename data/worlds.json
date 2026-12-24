@@ -582,7 +582,8 @@
         "label": "소속",
         "type": "tags",
         "galleryAux": true,
-        "sidebarFilter": false
+        "sidebarFilter": false,
+        "galleryGroup": true
       },
       {
         "key": "age",
