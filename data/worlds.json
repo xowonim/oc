@@ -599,15 +599,15 @@
         "type": "text"
       },
       {
-        "key": "f_1790516225650",
-        "label": "거주 지역",
-        "type": "text"
-      },
-      {
         "key": "f_1798077134555",
         "label": "소속",
         "type": "category",
         "galleryGroup": true
+      },
+      {
+        "key": "f_1790516225650",
+        "label": "거주 지역",
+        "type": "text"
       },
       {
         "key": "f_1790516405599",
