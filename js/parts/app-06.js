@@ -16,10 +16,16 @@
     }
     rowsWrap.insertBefore(block, ref);
     if (typeof Sortable === 'undefined') return;
-    Sortable.create(rowsWrap, {
-      draggable: '#customFieldsContainer',
-      handle: '.form-section-title',
+    // 다시 그릴 때마다 중복으로 걸리지 않게, 이전에 건 드래그는 먼저 정리한다.
+    if (rowsWrap._customSortable) rowsWrap._customSortable.destroy();
+    // 주의: draggable을 전용 블록 하나로 좁히면 다른 항목 위로 지나가도 "놓을 자리"로 인식되지 않아서
+    // 안 움직인다. 그래서 draggable은 기본(모든 줄)으로 두고, 손잡이(handle)만 블록 제목으로 한정한다.
+    rowsWrap._customSortable = Sortable.create(rowsWrap, {
+      handle: '#customFieldsContainer > .form-section-title',
       animation: 150,
+      delay: 150,
+      delayOnTouchOnly: true,
+      touchStartThreshold: 5,
       onEnd: () => {
         const prev = block.previousElementSibling;
         if (!prev) currentCustomAfter = '__top';
