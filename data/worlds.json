@@ -604,15 +604,15 @@
         "type": "text"
       },
       {
-        "key": "f_1790516405599",
-        "label": "가족 관계",
-        "type": "text"
-      },
-      {
         "key": "f_1798077134555",
         "label": "소속",
         "type": "category",
         "galleryGroup": true
+      },
+      {
+        "key": "f_1790516405599",
+        "label": "가족 관계",
+        "type": "text"
       },
       {
         "key": "f_1798077108871",
