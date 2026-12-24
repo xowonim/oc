@@ -120,6 +120,14 @@
     return el;
   }
 
+  // 끌어서 순서를 바꾸는 손잡이(점 두 줄). 터치 화면에서는 잠깐 누른 채로 끌면 움직인다.
+  function makeGrip(extraClass) {
+    const g = makeEl('div', 'drag-grip ' + extraClass, '\u22ee\u22ee');
+    g.title = '끌어서 순서 변경';
+    g.style.cssText = 'cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;padding:6px 8px;line-height:1;font-size:16px;letter-spacing:-2px;color:var(--sub-text);';
+    return g;
+  }
+
   function renderCategorySettings() {
     settingsBody.innerHTML = '';
     const back = makeEl('button', 'settings-back', '← 설정으로');
@@ -137,6 +145,7 @@
     const list = makeEl('div', 'cat-list');
     worlds.forEach((w, idx) => {
       const item = makeEl('div', 'cat-item');
+      item.dataset.catId = w.id;
       const row = makeEl('div', 'cat-row');
 
       const moveWrap = makeEl('div', 'field-manager-move');
@@ -154,8 +163,12 @@
         const i = fw.findIndex((x) => x.id === w.id);
         if (i !== -1 && i < fw.length - 1) { const [it] = fw.splice(i, 1); fw.splice(i + 1, 0, it); }
       }));
-      moveWrap.appendChild(up);
-      moveWrap.appendChild(down);
+      if (typeof Sortable !== 'undefined') {
+        moveWrap.appendChild(makeGrip('cat-grip'));
+      } else {
+        moveWrap.appendChild(up);
+        moveWrap.appendChild(down);
+      }
       row.appendChild(moveWrap);
 
       const nameInput = makeEl('input', 'form-input cat-name-input');
@@ -201,6 +214,26 @@
       list.appendChild(item);
     });
     settingsBody.appendChild(list);
+    if (typeof Sortable !== 'undefined') {
+      Sortable.create(list, {
+        draggable: '.cat-item',
+        handle: '.cat-grip',
+        animation: 150,
+        delay: 150,
+        delayOnTouchOnly: true,
+        touchStartThreshold: 5,
+        onEnd: () => {
+          const ids = Array.from(list.children).map((el) => el.dataset.catId).filter(Boolean);
+          if (catBusy) { renderCategorySettings(); return; }
+          catMutate((fw) => {
+            const byId = new Map(fw.map((x) => [x.id, x]));
+            const re = ids.map((id) => byId.get(id)).filter(Boolean);
+            fw.forEach((x) => { if (!ids.includes(x.id)) re.push(x); }); // 빠진 게 있으면 뒤에 붙여 유실 방지
+            fw.splice(0, fw.length, ...re);
+          });
+        },
+      });
+    }
 
     const addRow = makeEl('div', 'cat-add-row');
     const addInput = makeEl('input', 'form-input');
@@ -242,6 +275,7 @@
 
     fields.forEach((f, idx) => {
       const row = makeEl('div', 'tpl-row');
+      row.dataset.tplKey = f.key;
       const top = makeEl('div', 'tpl-row-top');
 
       const moveWrap = makeEl('div', 'field-manager-move');
@@ -265,8 +299,12 @@
         const i = arr.findIndex((ff) => ff.key === f.key);
         if (i !== -1 && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
       }));
-      moveWrap.appendChild(up);
-      moveWrap.appendChild(down);
+      if (typeof Sortable !== 'undefined') {
+        moveWrap.appendChild(makeGrip('tpl-grip'));
+      } else {
+        moveWrap.appendChild(up);
+        moveWrap.appendChild(down);
+      }
       top.appendChild(moveWrap);
 
       const labelInput = makeEl('input', 'form-input tpl-label-input');
@@ -359,6 +397,29 @@
     addRow.appendChild(typeSel);
     addRow.appendChild(addBtn);
     box.appendChild(addRow);
+    if (typeof Sortable !== 'undefined') {
+      Sortable.create(box, {
+        draggable: '.tpl-row',
+        handle: '.tpl-grip',
+        animation: 150,
+        delay: 150,
+        delayOnTouchOnly: true,
+        touchStartThreshold: 5,
+        onEnd: () => {
+          const keys = Array.from(box.querySelectorAll(':scope > .tpl-row')).map((el) => el.dataset.tplKey).filter(Boolean);
+          if (catBusy) { renderCategorySettings(); return; }
+          catMutate((fw) => {
+            const t = fw.find((x) => x.id === w.id);
+            if (!t) return;
+            const arr = t.fields || [];
+            const byKey = new Map(arr.map((ff) => [ff.key, ff]));
+            const re = keys.map((k) => byKey.get(k)).filter(Boolean);
+            arr.forEach((ff) => { if (!keys.includes(ff.key)) re.push(ff); });
+            t.fields = re;
+          });
+        },
+      });
+    }
     return box;
   }
 
