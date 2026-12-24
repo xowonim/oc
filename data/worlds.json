@@ -583,7 +583,7 @@
         "type": "tags",
         "galleryAux": true,
         "sidebarFilter": true,
-        "galleryGroup": true
+        "galleryGroup": false
       },
       {
         "key": "age",
