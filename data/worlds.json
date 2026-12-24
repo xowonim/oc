@@ -594,15 +594,15 @@
         "type": "text"
       },
       {
-        "key": "f_1798077081424",
-        "label": "혈액형",
-        "type": "text"
-      },
-      {
         "key": "f_1798077134555",
         "label": "소속",
         "type": "category",
         "galleryGroup": true
+      },
+      {
+        "key": "f_1798077081424",
+        "label": "혈액형",
+        "type": "text"
       },
       {
         "key": "f_1790516225650",
