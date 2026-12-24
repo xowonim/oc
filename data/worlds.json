@@ -626,6 +626,12 @@
         "type": "text"
       }
     ],
-    "perCharacterFields": true
+    "perCharacterFields": true,
+    "groupOrder": {
+      "__all__::__flat__": [
+        "char-1790516434553",
+        "char-1798077396787"
+      ]
+    }
   }
 ]
