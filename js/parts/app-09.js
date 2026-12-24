@@ -197,7 +197,7 @@
       <h2 class="form-title">토큰 설정</h2>
       <div class="token-guide">
         <p>토큰은 사이트 내에서 편집과 저장을 할 수 있는 기능을 제공해요!</p>
-        <p><a class="token-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">이 곣</a>에서 토큰을 발급해 주세요.</p>
+        <p><a class="token-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">이 곳</a>에서 토큰을 발급해 주세요.</p>
         <ol>
           <li>Repository access를 사용 중인 저장소로 지정해 주세요.</li>
           <li>Permissions에서 Contents: Read and write를 선택해 주세요.</li>
