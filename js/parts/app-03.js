@@ -356,7 +356,7 @@
       <p class="modal-name">${c.name}</p>
       <span class="modal-world-tag" style="background:${worldColor}">${world ? world.name : ''}</span>
       ${sectionsHtml}
-      ${canEdit ? `<div class="modal-action-row"><button class="modal-edit-btn" id="modalEditBtn">수정</button><button class="modal-delete-btn" id="modalDeleteBtn">삭제</button></div>` : ''}
+      ${canEdit ? `<div class="modal-action-row"><button class="modal-edit-btn" id="modalEditBtn">수정</button><button class="modal-edit-btn" id="modalDupBtn">복제</button><button class="modal-delete-btn" id="modalDeleteBtn">삭제</button></div>` : ''}
     `;
 
     modalBody.querySelectorAll('.modal-collapse-toggle').forEach((btn) => {
@@ -391,6 +391,10 @@
       document.getElementById('modalEditBtn').addEventListener('click', () => {
         closeModal();
         openEditForm(c, world, groupField ? fieldValue(c, groupField.key) : null);
+      });
+      document.getElementById('modalDupBtn').addEventListener('click', () => {
+        closeModal();
+        openEditForm(null, world, groupField ? fieldValue(c, groupField.key) : null, c);
       });
       document.getElementById('modalDeleteBtn').addEventListener('click', () => {
         deleteCharacter(c);
