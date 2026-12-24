@@ -614,6 +614,11 @@
         "key": "f_1798077108871",
         "label": "소개",
         "type": "textarea"
+      },
+      {
+        "key": "f_1798077196333",
+        "label": "좋아하는 것",
+        "type": "text"
       }
     ],
     "perCharacterFields": true
